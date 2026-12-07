@@ -1,10 +1,5 @@
 <!DOCTYPE html>
-<!-- Knoiren Browser, single-file static build: the UI from index.js and the
-     Peekaboom proxy it browses through, in one page. The proxy is sw.js, this
-     file's own service worker, installed on load; there is no other proxy to
-     point it at, and Settings only reports it. Deploy as v2.html next to sw.js;
-     index.html and index.svg are the launchers that write this file into a blank
-     window, so nothing here may depend on the address bar. -->
+
 <html lang="en"> 
 
 <head>
@@ -12,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="EFxmzYKf5VFchCGvdM4891pUvAs6-S6h2ns5p09Wc1g" />
     <meta name="referrer" content="no-referrer">
-    <title>ryk</title>
+    <title>New tab</title>
     <link rel="icon" type="image/png" sizes="any" media="(prefers-color-scheme: light)"
         href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAZlBMVEUAAABAQEA4QEg4QEA6QEU6QEA8QEQ8QEA9QEM+QEM6QEI7QEQ7QEI8QEQ8QEI8QEQ8QEI9QEQ9QEI8QEM8QEI7QEM7QEM8QEM8QEM8QEQ8QEM9QEM9QEI7QEM7QEI8QEM8QEI8QEOBp9B1AAAAIXRSTlMAECAgMDBAQFBfYHBwf3+AgI+PkJCfoK+/z8/f39/f7+84OiXtAAAB70lEQVR42u3azU7jMBRA4SSeJmmHGX5MwEBLct//JTldWLIMsVNgYVf3W1WQKmdx1dhuG6WUusQAixfMEAFmOFgM0IDrCzjgDbLRCXtoQP0BHRzkm07ooAF1BuwxQ35oxggNqCtghPyyPTSgnoA3yC+b0UED6gi4gaxYcIsR5kItNKCOgDMHiVi0aH5AA8oOmOBf95DAXzSBFjsM+CpqSNCAMgP8DcMLniG4Q3jjB8yQwITwYWMhKwZoQHkBjxCc4IfK4BXhZjW1WPHv9aELBDELDSgvwEEQD90O/vUTJOMe/vpbCGKv0IDyAsKBmdEifvhIRvzeEWvXaEB5ARKZ8OlhtZEfXANZoQHlB8QLhz+QjQZoQH0BCyTi0CBaYGS1SA3uDA0oL+AFuUNmC8mYkFvAOGhAeQGP2LLZOEJWvMMgd+htoQHlBfTYstkwiIdrQXyI+Q+yYoAGlBXgpQbsBvFGpccO/sZeh9SgNtCAMgMOkIT/aJLyBxl7aEC5AWcOknDChAEGZx3CQ63cAGpA2QEGC+QCWxYhCww0oPyAS3/INGHLB9mIBhpQR4CPWCDIbURSX2gt8DfXgLoCzgyO2LK4eIBEHHygBtQZ4B1wxNriokP8vzBOA+oP8HpYOIwIDyMcLHr4v2vA9QUopa7SBwy1hh79c1UmAAAAAElFTkSuQmCC">
 
@@ -908,17 +903,20 @@
         }
 
         .newtab .nt-title {
-            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
-            font-size: calc(var(--nt) * 1.5);
-            font-weight: 700;
-            letter-spacing: -0.055em;
-            line-height: 1;
+            font-family: 'Quintessential', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+            font-size: calc(var(--nt) * 1.4);
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            line-height: 1.0;
             max-width: 100%;
             padding-bottom: calc(var(--nt) * 0.12);
             margin: 0 0 calc(var(--nt) * 0.62);
             text-align: center;
             color: #fff;
-            text-shadow: 0 12px 38px rgba(0, 0, 0, 0.38);
+            text-shadow:
+                0 0 calc(var(--nt) * 0.10) rgba(255, 255, 255, 0.55),
+                0 0 calc(var(--nt) * 0.34) rgba(176, 150, 255, 0.60),
+                0 0 calc(var(--nt) * 0.90) rgba(110, 145, 255, 0.45);
         }
 
         .newtab .nt-search {
@@ -932,19 +930,17 @@
             align-items: center;
             width: 100%;
             height: var(--nt);
-            background: rgba(18, 18, 24, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 999px;
-            box-shadow: 0 14px 44px rgba(0, 0, 0, 0.38);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
-            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease;
         }
 
         .newtab .nt-input-group:focus-within {
-            border-color: rgba(255, 255, 255, 0.48);
-            background: rgba(18, 18, 24, 0.86);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.46);
+            border-color: rgba(255, 255, 255, 0.36);
         }
 
         .newtab .nt-input {
@@ -1489,7 +1485,7 @@ void main() {
         // ---------------------------------------------------------- bootstrap
         // The UI browses through sw.js, a port of the proxy to a service
         // worker, so the page installs it before anything loads. Nothing here
-        // may read the address bar: index.svg writes this file into an
+        // may read the address bar: open.svg writes this file into an
         // about:blank window, where location says nothing about where the page
         // came from while its base URL still does.
         (function () {
@@ -1517,7 +1513,7 @@ void main() {
                 return null;
             })();
             // document.open() hands the new document the URL of whatever wrote
-            // into it, so a page written into a blank window looks like index.svg
+            // into it, so a page written into a blank window looks like open.svg
             // and only its navigation entry still says where it started.
             var entry = performance.getEntriesByType
                 && performance.getEntriesByType('navigation')[0];
@@ -1535,7 +1531,7 @@ void main() {
                 // The host served this file in place of a proxied URL.
                 BASE = path.slice(0, at + 1);
                 home = false;
-            } else if (written || /(?:^|\/)(?:index\.html|index\.svg|v2\.html)$/.test(path) || /\/$/.test(path)) {
+            } else if (written || /(?:^|\/)(?:index|v2)\.html$/.test(path) || /\/$/.test(path)) {
                 BASE = path.replace(/[^/]*$/, '');
                 home = true;
             } else {
@@ -1605,7 +1601,7 @@ void main() {
 
             // Install the worker from a hidden frame at a real URL, for a
             // document that was written into a blank window and so has no
-            // usable container of its own. index.svg wrote this page, so it is
+            // usable container of its own. open.svg wrote this page, so it is
             // there, and a host that serves .html as text/plain still runs it.
             function install(wisp) {
                 return new Promise(function (resolve) {
@@ -1627,10 +1623,10 @@ void main() {
                         finish(e.data.ok ? { ok: true } : { ok: false, error: e.data.error || '' });
                     }
                     var timer = setTimeout(function () {
-                        finish({ ok: false, error: 'No answer from ' + BASE + 'index.svg, which installs ' + BASE + 'sw.js.' });
+                        finish({ ok: false, error: 'No answer from ' + BASE + 'open.svg, which installs ' + BASE + 'sw.js.' });
                     }, 12000);
                     window.addEventListener('message', on);
-                    frame.src = BASE + 'index.svg?px=register'
+                    frame.src = BASE + 'open.svg?px=register'
                         + (wisp ? '&wisp=' + encodeURIComponent(wisp) : '');
                     (document.body || document.documentElement).appendChild(frame);
                 });
@@ -1638,7 +1634,7 @@ void main() {
 
             // Hand the worker a relay once it is already running, for Settings.
             // A written document may not touch its own container, so the message
-            // goes the way the registration went, through a frame of index.svg.
+            // goes the way the registration went, through a frame of open.svg.
             function setWisp(wisp) {
                 WISP = wisp;
                 PX.wisp = wisp;
@@ -1677,7 +1673,7 @@ void main() {
                 if (written) {
                     // A written document may not touch its service worker
                     // container at all -- every call throws InvalidStateError.
-                    // A frame of it at a real URL may, so index.svg installs the
+                    // A frame of it at a real URL may, so open.svg installs the
                     // worker, which then claims the proxied frames by scope.
                     // Nothing else can install it: there is no copy of this
                     // file under the host's 404 page to catch a proxied request
@@ -2599,7 +2595,7 @@ void main() {
 
             const title = document.createElement('h1');
             title.className = 'nt-title';
-            title.textContent = 'ryk';
+            title.textContent = 'knoiren browser';
 
             const group = document.createElement('div');
             group.className = 'nt-input-group';
@@ -2652,7 +2648,7 @@ void main() {
             const github = document.createElement('a');
             github.className = 'nt-github';
             github.href = 'https://github.com/ltorl/knoiren-browser/tree/main';
-            github.textContent = 'GitHub';
+            github.textContent = 'Github';
             // Opens as a Knoiren tab, not a tab of the real browser.
             const openGithub = (e) => {
                 if (e.button > 1) return;
