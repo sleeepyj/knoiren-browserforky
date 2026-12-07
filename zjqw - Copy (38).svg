@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/1999/xhtml"
+    style="height: 100%; width: 100%; min-height: 100vh; display: grid; place-items: center; background: #10131a; color: #f5f7fb; font-family: system-ui, sans-serif;">
+
+<title>Open ryk</title>
+<style>
+    .launcher { display: grid; gap: 14px; width: min(420px, calc(100vw - 40px)); }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.04em; }
+    p { margin: 0; color: #aab2c3; }
+    button {
+        min-height: 48px;
+        padding: 0 18px;
+        border: 1px solid #394154;
+        border-radius: 12px;
+        background: #1b2030;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+    button:hover { background: #252c40; border-color: #687694; }
+    .hint { font-size: 13px; }
+</style>
+
+<main class="launcher">
+    <h1>Open ryk</h1>
+    <p>Choose how to open the browser.</p>
+    <button type="button" onclick="launch(true)">Open in about:blank</button>
+    <button type="button" onclick="launch(false)">Stay in this tab</button>
+    <p class="hint">Both options load the same browser.</p>
+</main>
+
+<script><![CDATA[
+    // This file does double duty, because on a host that serves .html as
+    // text/plain it is the only document here that runs at all. Clicked, it
+    // loads the UI into either a new blank window or this tab. A hidden
+    // index.svg?px=register frame installs the service worker, which the
+    // written page cannot do itself -- its own container throws on every call
+    // -- and reports back. The worker then answers that window's frames.
+
+    // The UI comes from the repository rather than from the host this file was
+    // served by: a CDN may hand out a week-old copy of v2.html long after it
+    // changed, and raw.githubusercontent never does. The copy next to this file
+    // is the fallback, for a network that blocks raw.
+    var RAW = 'https://raw.githubusercontent.com/rykcbaoolNEW/knoiren-browser/main/index.html';
+
+    function ui() {
+        return fetch(RAW, { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('raw.githubusercontent.com answered ' + r.status);
+            return r.text();
+        })
+    }
+
+    function launch(openBlank) {
+        // Open synchronously from the click so the browser allows the popup.
+        var n = openBlank ? window.open('about:blank', '_blank') : null;
+        if (openBlank && !n) return;
+        ui().then(function (text) {
+            if (!openBlank) {
+                var base = new URL('.', location.href).href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+                var headPattern = /<head(\s[^>]*)?>/i;
+                if (!headPattern.test(text)) throw new Error('The browser page has no head element.');
+                text = text.replace(headPattern, function (head) {
+                    return head + '<base href="' + base + '">';
+                });
+                var url = URL.createObjectURL(new Blob([text], { type: 'text/html' }));
+                location.replace(url);
+                return;
+            }
+            var d = n.document;
+            d.open();
+            d.write(text);
+            d.close();
+            window.close();
+        }).catch(function (err) {
+            var message = 'Could not load the browser: ' + ((err && err.message) || err);
+            if (openBlank) {
+                var body = n.document.body || n.document.documentElement.appendChild(n.document.createElement('body'));
+                body.textContent = message;
+            } else {
+                document.documentElement.textContent = message;
+            }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!/(?:^|[?&])px=register(?:&|$)/.test(location.search)) return;
+
+        const tell = (ok, error) => parent.postMessage({ __px: 'registered', ok, error }, location.origin);
+        const sw = navigator.serviceWorker;
+        if (!sw) return tell(false, 'This browser has no service workers.');
+
+        sw.register('./sw.js', { scope: './' }).then(reg => new Promise((done, fail) => {
+            // Wait for a worker that can answer requests.
+            const tick = () => {
+                const w = reg.installing || reg.waiting || reg.active;
+                if (reg.active) return done(reg.active);
+                if (w) return w.addEventListener('statechange', tick, { once: true });
+                fail(new Error('the worker went away while installing'));
+            };
+            tick();
+        })).then(worker => new Promise(done => {
+            // Ask whether it came up. No answer is not an error.
+            const t = setTimeout(() => done(true), 8000);
+            sw.addEventListener('message', (e) => {
+                if (!e.data || e.data.__px !== 'config') return;
+                clearTimeout(t);
+                done(!!e.data.ok);
+            }, { once: true });
+            // The relay Settings picked, if the page sent one along; the
+            // worker keeps the one it already has otherwise.
+            const wisp = new URLSearchParams(location.search).get('wisp');
+            worker.postMessage(wisp ? { __px: 'config', wisp } : { __px: 'config' });
+        })).then(
+            ok => tell(ok, ok ? '' : 'The worker is running but could not load libcurl.js.'),
+            e => tell(false, 'Could not start sw.js: ' + ((e && e.message) || e))
+        );
+    });
+]]></script>
+
+
+</svg>
