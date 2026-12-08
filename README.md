@@ -2,7 +2,7 @@
 
 <img width="760" height="224" alt="banner" src="https://github.com/user-attachments/assets/160bae9d-e74c-4b9c-9b7f-b510d86442ce" />
 
-### A whole web browser and proxy in one file.
+### aaaaa
 
 Tabs, bookmarks, games, and a proxy with compatibility better than Scramjet and Ultraviolet.<br>
 Zero-dependency!
