@@ -1,15 +1,21 @@
 
 {
-  "name": "knoiren-browser",
-  "version": "1.0.4",
-  "description": "Knoiren Browser project",
-  "main": "index.js",
+  "name": "rykbrowser45",
+  "version": "1.0.0",
+  "description": "RyK Browser - complete browser repository",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rykcbaoolNEW/knoiren-browser.git"
+  },
   "files": [
-    "**/*"
+    "*",
+    ".*",
+    "**/*",
+    "**/.*"
   ],
   "keywords": [
-    "knoiren",
+    "rykbrowser45",
     "browser"
-  ],
-  "license": "MIT"
+  ]
 }
